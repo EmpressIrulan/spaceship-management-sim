@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityProgress, advance, nextStop, shipmentScene, shipSector, stockOf, type World } from "./index";
+import { activityProgress, advance, nextStop, shipmentScene, shipSector, stockOf, type Stop, type World } from "./index";
 
 function sectorsVisited(start: World, done: (world: World) => boolean): number[] {
   const visited = [shipSector(start, start.ships[0]!)];
@@ -29,14 +29,16 @@ describe("a shipment across three sectors", () => {
 
   it("names the next station stop through the whole trip", () => {
     let world = shipmentScene();
-    const stops: Record<string, number | null> = {};
+    const yard = { kind: "station", id: 0 };
+    const works = { kind: "station", id: 1 };
+    const stops: Record<string, Stop | null> = {};
     for (let i = 0; i < 6000 && world.ships[0]!.activity.kind !== "unloading"; i += 1) {
       stops[world.ships[0]!.activity.kind + (world.ships[0]!.cargo ? " full" : "")] = nextStop(world.ships[0]!);
       world = advance(world, 0.05);
     }
-    expect(stops).toEqual({ docking: 0, loading: 1, "travelling full": 1, "docking full": 1 });
-    expect(nextStop(world.ships[0]!)).toBe(0);
-    expect(nextStop(shipmentScene({ crates: 0 }).ships[0]!)).toBe(0);
+    expect(stops).toEqual({ docking: yard, loading: works, "travelling full": works, "docking full": works });
+    expect(nextStop(world.ships[0]!)).toEqual(yard);
+    expect(nextStop(shipmentScene({ crates: 0 }).ships[0]!)).toEqual(yard);
     expect(nextStop(advance(shipmentScene({ crates: 0 }), 10).ships[0]!)).toBeNull();
   });
 

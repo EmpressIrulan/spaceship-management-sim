@@ -1,83 +1,43 @@
-import { toSteps } from "./clock";
-import type { Activity, Ship, World } from "./model";
-import { addStock, stationIn } from "./stations";
-import { pathTo, shipWaypoint, travelSteps } from "./travel";
+import { activitySteps } from "./activities";
+import { gatherUnit, loadCargo, unloadCargo } from "./cargo";
+import { nextDeliverActivity, stopAfterDeliverTransfer } from "./deliver-job";
+import { nextGatherActivity, stopAfterGatherTransfer } from "./gather-job";
+import type { Activity, Ship, Stop, World } from "./model";
+import { stationIn } from "./stations";
+import { sourceIn } from "./stops";
+import type { Ware } from "./wares";
 
-export const DOCKING_SECONDS = 3;
-export const TRANSFER_SECONDS = 5;
-
-function activitySteps(activity: Exclude<Activity, { kind: "idle" }>): number {
-  if (activity.kind === "travelling") return travelSteps(activity.path);
-  return toSteps(activity.kind === "docking" ? DOCKING_SECONDS : TRANSFER_SECONDS);
+// The one ware a ship's job moves.
+export function jobWare(world: World, { job }: Ship): Ware {
+  return job.kind === "deliver" ? job.ware : sourceIn(world, job.sourceId).ware;
 }
 
-// From 0 to 1. Null when the ship has nothing in progress.
-export function activityProgress(ship: Ship): number | null {
-  if (ship.activity.kind === "idle") return null;
-  return Math.min(1, ship.activity.steps / activitySteps(ship.activity));
+// The stop the ship flies to next, or the one it is arriving at. Null while it waits.
+export function nextStop({ activity, job }: Ship): Stop | null {
+  if (activity.kind === "idle") return null;
+  if (activity.kind === "travelling" || activity.kind === "docking") return activity.stop;
+  const unloading = activity.kind === "unloading";
+  return job.kind === "deliver" ? stopAfterDeliverTransfer(job, unloading) : stopAfterGatherTransfer(job, unloading);
 }
 
-// The station the ship flies to next, or the one it is arriving at. Null while it waits.
-export function nextStop(ship: Ship): number | null {
-  if (ship.activity.kind === "idle") return null;
-  if (ship.activity.kind === "loading") return ship.job.to;
-  if (ship.activity.kind === "unloading") return ship.job.from;
-  return ship.activity.stationId;
-}
-
-export function cargoCount(ship: Ship): number {
-  return ship.cargo?.quantity ?? 0;
-}
-
-function flyTo(world: World, ship: Ship, stationId: number): void {
-  const path = pathTo(world, shipWaypoint(world, ship), stationId);
-  if (!path) throw new Error(`${ship.name} has no route to station ${stationId}`);
-  ship.activity = { kind: "travelling", stationId, path, steps: 0 };
-}
-
-// What a docked ship with nothing in progress does next.
-function nextTask(world: World, ship: Ship): void {
+function nextActivity(world: World, ship: Ship): Activity {
   const { job } = ship;
-  const stationId = ship.activity.stationId;
-  if (ship.cargo) {
-    if (stationId === job.to) ship.activity = { kind: "unloading", stationId, steps: 0 };
-    else flyTo(world, ship, job.to);
-  } else if (stationId !== job.from) {
-    flyTo(world, ship, job.from);
-  } else if ((stationIn(world, stationId).stock[job.ware] ?? 0) > 0) {
-    ship.activity = { kind: "loading", stationId, steps: 0 };
-  } else {
-    ship.activity = { kind: "idle", stationId };
-  }
-}
-
-function load(world: World, ship: Ship): void {
-  const station = stationIn(world, ship.activity.stationId);
-  const quantity = Math.min(ship.capacity, station.stock[ship.job.ware] ?? 0);
-  if (quantity === 0) return;
-  addStock(station, ship.job.ware, -quantity);
-  ship.cargo = { ware: ship.job.ware, quantity };
-}
-
-function unload(world: World, ship: Ship): void {
-  if (!ship.cargo) return;
-  addStock(stationIn(world, ship.activity.stationId), ship.cargo.ware, ship.cargo.quantity);
-  ship.cargo = null;
+  return job.kind === "deliver" ? nextDeliverActivity(world, ship, job) : nextGatherActivity(world, ship, job);
 }
 
 export function stepShip(world: World, ship: Ship): void {
   const { activity } = ship;
-  if (activity.kind === "idle") {
-    nextTask(world, ship);
-    return;
+  if (activity.kind !== "idle") {
+    activity.steps += 1;
+    if (activity.steps < activitySteps(activity)) return;
+    // Only stations have docks. A ship reaching a source starts gathering at once.
+    if (activity.kind === "travelling" && activity.stop.kind === "station") {
+      ship.activity = { kind: "docking", stop: activity.stop, steps: 0 };
+      return;
+    }
+    if (activity.kind === "loading") loadCargo(stationIn(world, activity.stop.id), ship, jobWare(world, ship));
+    if (activity.kind === "unloading") unloadCargo(stationIn(world, activity.stop.id), ship);
+    if (activity.kind === "gathering") gatherUnit(ship, jobWare(world, ship));
   }
-  activity.steps += 1;
-  if (activity.steps < activitySteps(activity)) return;
-  if (activity.kind === "travelling") {
-    ship.activity = { kind: "docking", stationId: activity.stationId, steps: 0 };
-    return;
-  }
-  if (activity.kind === "loading") load(world, ship);
-  if (activity.kind === "unloading") unload(world, ship);
-  nextTask(world, ship);
+  ship.activity = nextActivity(world, ship);
 }

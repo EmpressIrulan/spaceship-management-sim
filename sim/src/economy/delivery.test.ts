@@ -46,7 +46,7 @@ describe("one delivery", () => {
     expect(stockOf(crossed, SOURCE, "Fuel")).toBe(1);
     expect(stockOf(crossed, DESTINATION, "Fuel")).toBe(0);
     const docking = advanceUntil(crossed, (world) => activityAt(world) === "docking");
-    expect(docking.ships[0]!.activity.stationId).toBe(DESTINATION);
+    expect(docking.ships[0]!.activity.stop).toEqual({ kind: "station", id: DESTINATION });
     expect(stockOf(docking, DESTINATION, "Fuel")).toBe(0);
     const unloading = advanceUntil(docking, (world) => activityAt(world) === "unloading");
     expect(unloading.time - docking.time).toBe(DOCKING_SECONDS * STEPS_PER_SECOND);

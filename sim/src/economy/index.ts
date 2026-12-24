@@ -1,10 +1,13 @@
+export { activityProgress, DOCKING_SECONDS, GATHER_SECONDS_PER_UNIT, TRANSFER_SECONDS } from "./activities";
 export { advance } from "./advance";
+export { cargoCount } from "./cargo";
 export { STEPS_PER_SECOND, STEP_SECONDS } from "./clock";
 export type * from "./model";
 export { moduleStatus, type MissingInput, type ModuleStatus } from "./production";
 export { RECIPES, wareAmounts, type FactoryType, type Recipe, type WareCounts } from "./recipes";
-export { deliveryScene, fuelScene, shipmentScene } from "./scenes";
-export { activityProgress, cargoCount, DOCKING_SECONDS, nextStop, TRANSFER_SECONDS } from "./ships";
+export { deliveryScene, fuelScene, gatheringScene, shipmentScene } from "./scenes";
+export { jobWare, nextStop } from "./ships";
 export { stationIn, stockOf } from "./stations";
+export { atSource, atStation, sameStop, sourceIn } from "./stops";
 export { shipPosition, shipSector } from "./travel";
 export { WARES, type Ware } from "./wares";

@@ -3,7 +3,8 @@
 ## Economy map
 
 - Click a station: open its panel, with its current stock and its factory modules. Each module shows its recipe and whether it is running or waiting, and why. Click empty space to close it.
-- Click a freighter: follow it. The panel shows what it is doing and its next stop, and stays open as it crosses sectors.
+- Click a ship: follow it. The panel shows what it is doing, its next stop and its cargo, and stays open as it crosses sectors. For a ship that gathers raw materials it shows which one and how full the hold is.
+- The small grey dots are where ships gather. They cannot be clicked.
 - Space, or the Pause button: pause and resume at the same speed.
 - 1, 2, 3, or the buttons at the top right: run at 1x, 2x or 4x.
 
