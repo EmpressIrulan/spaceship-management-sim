@@ -20,3 +20,24 @@ export function deliveryScene({ crates = 12 }: { crates?: number } = {}): World 
     }],
   };
 }
+
+export function shipmentScene({ crates = 12 }: { crates?: number } = {}): World {
+  const base = deliveryScene({ crates });
+  const [source, destination] = base.stations;
+  return {
+    ...base,
+    sectors: [
+      { id: 0, name: "Tallow Reach", position: { x: -380, y: 0 }, radius: 160 },
+      { id: 1, name: "Meridian", position: { x: 0, y: 0 }, radius: 160 },
+      { id: 2, name: "Cinder Shelf", position: { x: 380, y: 0 }, radius: 160 },
+    ],
+    gates: [
+      { id: 0, sectors: [0, 1], position: { x: -190, y: 0 } },
+      { id: 1, sectors: [1, 2], position: { x: 190, y: 0 } },
+    ],
+    stations: [
+      { ...source!, position: { x: -430, y: 50 } },
+      { ...destination!, sectorId: 2, position: { x: 420, y: -50 } },
+    ],
+  };
+}

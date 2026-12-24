@@ -15,10 +15,14 @@
       #panel .where { color: #94a3b8; }
       #panel dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0; }
       #panel dd { margin: 0; text-align: right; }
+      #clock { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+      button { padding: 6px 10px; border: 1px solid #64748b; background: #28354d; color: #f8fafc; font: inherit; cursor: pointer; }
+      button[aria-pressed="true"] { border-color: #facc15; background: #facc15; color: #111827; }
     </style>
   </head>
   <body>
     <canvas id="map" role="img" aria-label="Sector map"></canvas>
+    <div id="clock" role="group" aria-label="Game speed"></div>
     <aside id="panel" hidden></aside>
     <script type="module" src="./main.js"></script>
   </body>

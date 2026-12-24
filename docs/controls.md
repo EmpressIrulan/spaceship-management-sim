@@ -3,6 +3,9 @@
 ## Economy map
 
 - Click a station: open its panel, with its current stock. Click empty space to close it.
+- Click a freighter: follow it. The panel shows what it is doing and its next stop, and stays open as it crosses sectors.
+- Space, or the Pause button: pause and resume at the same speed.
+- 1, 2, 3, or the buttons at the top right: run at 1x, 2x or 4x.
 
 There are no ship orders on this map.
 

@@ -1,4 +1,5 @@
-import { economy } from "sim";
+import type { economy } from "sim";
+import { shipMarker } from "./markers";
 import type { Selection } from "./selection";
 import { toScreen, type Point, type Screen, type View } from "./view";
 
@@ -60,9 +61,9 @@ function drawStations(ctx: CanvasRenderingContext2D, world: economy.World, view:
   }
 }
 
-function drawShips(ctx: CanvasRenderingContext2D, world: economy.World, view: View): void {
+function drawShips(ctx: CanvasRenderingContext2D, world: economy.World, view: View, selection: Selection | null): void {
   for (const ship of world.ships) {
-    const at = toScreen(view, economy.shipPosition(world, ship));
+    const at = shipMarker(world, view, ship);
     ctx.fillStyle = "#fb923c";
     ctx.strokeStyle = "#0b1220";
     ctx.lineWidth = 1.5;
@@ -73,6 +74,12 @@ function drawShips(ctx: CanvasRenderingContext2D, world: economy.World, view: Vi
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    if (selection?.kind === "ship" && selection.id === ship.id) {
+      ctx.strokeStyle = SELECTED;
+      ctx.lineWidth = 2;
+      circle(ctx, at, 13);
+      ctx.stroke();
+    }
   }
 }
 
@@ -82,5 +89,5 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: economy.World, vie
   drawSectors(ctx, world, view);
   drawGates(ctx, world, view);
   drawStations(ctx, world, view, selection);
-  drawShips(ctx, world, view);
+  drawShips(ctx, world, view, selection);
 }
