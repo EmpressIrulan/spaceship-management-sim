@@ -26,17 +26,26 @@ export interface Station {
   modules: StationModule[];
 }
 
+// Where one raw ware is gathered. It never runs out.
+export interface Source { id: number; ware: Ware; sectorId: number; position: Vec }
+
+// A place a ship can fly to and stay at.
+export type Stop = { kind: "station" | "source"; id: number };
+
 export interface Cargo { ware: Ware; quantity: number }
 
 // The sector is the one the ship is in while flying towards `point`.
 export interface Waypoint { point: Vec; sectorId: number }
 
 export type Activity =
-  | { kind: "idle"; stationId: number }
-  | { kind: "travelling"; stationId: number; path: Waypoint[]; steps: number }
-  | { kind: "docking" | "loading" | "unloading"; stationId: number; steps: number };
+  | { kind: "idle"; stop: Stop }
+  | { kind: "travelling"; stop: Stop; path: Waypoint[]; steps: number }
+  // One round of gathering adds one unit to the hold.
+  | { kind: "docking" | "loading" | "unloading" | "gathering"; stop: Stop; steps: number };
 
-export type Job = { kind: "deliver"; from: number; to: number; ware: Ware };
+export type DeliverJob = { kind: "deliver"; from: number; to: number; ware: Ware };
+export type GatherJob = { kind: "gather"; sourceId: number; stationId: number };
+export type Job = DeliverJob | GatherJob;
 
 export interface Ship {
   id: number;
@@ -55,5 +64,6 @@ export interface World {
   sectors: Sector[];
   gates: Gate[];
   stations: Station[];
+  sources: Source[];
   ships: Ship[];
 }

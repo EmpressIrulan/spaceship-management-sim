@@ -1,5 +1,6 @@
-import type { StationModule, World } from "./model";
+import type { Ship, StationModule, World } from "./model";
 import type { FactoryType } from "./recipes";
+import { atStation } from "./stops";
 
 export function deliveryScene({ crates = 12 }: { crates?: number } = {}): World {
   return {
@@ -14,10 +15,11 @@ export function deliveryScene({ crates = 12 }: { crates?: number } = {}): World 
       { id: 0, name: "Larkspur Yard", sectorId: 0, position: { x: -270, y: 50 }, stock: { Fuel: crates }, modules: [] },
       { id: 1, name: "Dunmore Works", sectorId: 1, position: { x: 260, y: -60 }, stock: { Fuel: 0 }, modules: [] },
     ],
+    sources: [],
     ships: [{
       id: 0, name: "Wren", capacity: 1, cargo: null,
       job: { kind: "deliver", from: 0, to: 1, ware: "Fuel" },
-      activity: { kind: "docking", stationId: 0, steps: 0 },
+      activity: { kind: "docking", stop: atStation(0), steps: 0 },
     }],
   };
 }
@@ -62,5 +64,30 @@ export function fuelScene(): World {
       },
       ...others,
     ],
+  };
+}
+
+function gatheringShip(id: number, name: string, sourceId: number): Ship {
+  return {
+    id, name, capacity: 20, cargo: null,
+    job: { kind: "gather", sourceId, stationId: 0 },
+    activity: { kind: "idle", stop: atStation(0) },
+  };
+}
+
+// The fuel scene with nothing to work from until the first ships come back.
+// Ice and ore are a short hop away. The gas is in the next sector.
+export function gatheringScene(): World {
+  const base = fuelScene();
+  const [yard, ...others] = base.stations;
+  return {
+    ...base,
+    stations: [{ ...yard!, stock: { ...yard!.stock, "Ammonia Gas": 0, "Water Ice": 0, "Bauxite Ore": 0 } }, ...others],
+    sources: [
+      { id: 0, ware: "Ammonia Gas", sectorId: 1, position: { x: -20, y: 85 } },
+      { id: 1, ware: "Water Ice", sectorId: 0, position: { x: -430, y: -70 } },
+      { id: 2, ware: "Bauxite Ore", sectorId: 0, position: { x: -290, y: 90 } },
+    ],
+    ships: [...base.ships, gatheringShip(1, "Heron", 0), gatheringShip(2, "Finch", 1), gatheringShip(3, "Tern", 2)],
   };
 }

@@ -45,6 +45,15 @@ function drawGates(ctx: CanvasRenderingContext2D, world: economy.World, view: Vi
   }
 }
 
+// The same faint dot for every source. What it holds shows on the ship that works it.
+function drawSources(ctx: CanvasRenderingContext2D, world: economy.World, view: View): void {
+  ctx.fillStyle = "#64748b";
+  for (const source of world.sources) {
+    circle(ctx, toScreen(view, source.position), 3);
+    ctx.fill();
+  }
+}
+
 function drawStations(ctx: CanvasRenderingContext2D, world: economy.World, view: View, selection: Selection | null): void {
   for (const station of world.stations) {
     const at = toScreen(view, station.position);
@@ -88,6 +97,7 @@ export function drawMap(ctx: CanvasRenderingContext2D, world: economy.World, vie
   ctx.textAlign = "center";
   drawSectors(ctx, world, view);
   drawGates(ctx, world, view);
+  drawSources(ctx, world, view);
   drawStations(ctx, world, view, selection);
   drawShips(ctx, world, view, selection);
 }

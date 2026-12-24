@@ -10,7 +10,9 @@ The game now opens on the economy map. Its simulation is `sim/src/economy/`, exp
 
 - `advance(world, seconds)` is the economy's tick. It moves in fixed steps of a twentieth of a second and keeps any leftover time in the world, so frame rate and game speed never change a result.
 - `recipes.ts` lists what each factory type consumes and makes. `production.ts` runs a station's modules from its shared stock. A batch always takes the same time, and the rest before the next one grows as the scarcest input runs low.
-- `scenes.ts` builds the starting worlds, `ships.ts` runs each ship's job, and `travel.ts` finds routes through gates.
+- `scenes.ts` builds the starting worlds and `travel.ts` finds routes through gates.
+- `ships.ts` steps every ship through its current activity. When one ends, the ship's job picks the next: `deliver-job.ts` moves a ware between two stations, and `gather-job.ts` fills the hold at a source and takes it to a station. Gathering is a job any ship can have, so there is no separate ship type. `activities.ts` owns how long docking, transfers and gathering take, and `cargo.ts` is the only file that changes a hold.
+- `stops.ts` covers the places a ship can fly to, which are stations and sources. Sources never run out.
 - `start.ts` runs the frame loop. The panels are HTML strings, and `html.ts` patches in only what changed.
 - `tools/still.mjs` opens the app on a prepared world from `tools/stills/` and saves a picture.
 

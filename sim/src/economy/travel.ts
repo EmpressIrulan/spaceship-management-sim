@@ -1,8 +1,8 @@
 import { distanceAlong, travelSeconds } from "../motion";
 import type { Vec } from "../model";
 import { STEP_SECONDS, toSteps } from "./clock";
-import type { Activity, Ship, Waypoint, World } from "./model";
-import { stationIn } from "./stations";
+import type { Activity, Ship, Stop, Waypoint, World } from "./model";
+import { stopWaypoint } from "./stops";
 
 type Travelling = Extract<Activity, { kind: "travelling" }>;
 
@@ -27,10 +27,10 @@ function gatesBetween(world: World, from: number, to: number): { point: Vec; sec
   return null;
 }
 
-export function pathTo(world: World, from: Waypoint, stationId: number): Waypoint[] | null {
-  const station = stationIn(world, stationId);
-  const gates = gatesBetween(world, from.sectorId, station.sectorId);
-  return gates && [from, ...gates, { point: station.position, sectorId: station.sectorId }];
+function pathTo(world: World, from: Waypoint, stop: Stop): Waypoint[] | null {
+  const end = stopWaypoint(world, stop);
+  const gates = gatesBetween(world, from.sectorId, end.sectorId);
+  return gates && [from, ...gates, end];
 }
 
 function pathLength(path: Waypoint[]): number {
@@ -58,8 +58,13 @@ function pointOnPath(activity: Travelling, extraSeconds: number): Waypoint {
 
 export function shipWaypoint(world: World, ship: Ship, extraSeconds = 0): Waypoint {
   if (ship.activity.kind === "travelling") return pointOnPath(ship.activity, extraSeconds);
-  const station = stationIn(world, ship.activity.stationId);
-  return { point: station.position, sectorId: station.sectorId };
+  return stopWaypoint(world, ship.activity.stop);
+}
+
+export function travelTo(world: World, ship: Ship, stop: Stop): Activity {
+  const path = pathTo(world, shipWaypoint(world, ship), stop);
+  if (!path) throw new Error(`${ship.name} has no route to ${stop.kind} ${stop.id}`);
+  return { kind: "travelling", stop, path, steps: 0 };
 }
 
 // Includes the part-step not simulated yet, so a ship glides between steps.
