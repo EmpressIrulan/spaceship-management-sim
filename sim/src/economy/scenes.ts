@@ -1,4 +1,5 @@
-import type { World } from "./model";
+import type { StationModule, World } from "./model";
+import type { FactoryType } from "./recipes";
 
 export function deliveryScene({ crates = 12 }: { crates?: number } = {}): World {
   return {
@@ -10,8 +11,8 @@ export function deliveryScene({ crates = 12 }: { crates?: number } = {}): World 
     ],
     gates: [{ id: 0, sectors: [0, 1], position: { x: 0, y: 0 } }],
     stations: [
-      { id: 0, name: "Larkspur Yard", sectorId: 0, position: { x: -270, y: 50 }, stock: { Fuel: crates } },
-      { id: 1, name: "Dunmore Works", sectorId: 1, position: { x: 260, y: -60 }, stock: {} },
+      { id: 0, name: "Larkspur Yard", sectorId: 0, position: { x: -270, y: 50 }, stock: { Fuel: crates }, modules: [] },
+      { id: 1, name: "Dunmore Works", sectorId: 1, position: { x: 260, y: -60 }, stock: { Fuel: 0 }, modules: [] },
     ],
     ships: [{
       id: 0, name: "Wren", capacity: 1, cargo: null,
@@ -38,6 +39,28 @@ export function shipmentScene({ crates = 12 }: { crates?: number } = {}): World 
     stations: [
       { ...source!, position: { x: -430, y: 50 } },
       { ...destination!, sectorId: 2, position: { x: 420, y: -50 } },
+    ],
+  };
+}
+
+function idleModules(types: FactoryType[]): StationModule[] {
+  return types.map((type, id) => ({ id, type, batch: null, rest: 0 }));
+}
+
+// Ore runs out before ice, so a long watch also shows a factory slowing down
+// and then the fuel plant waiting for canisters.
+export function fuelScene(): World {
+  const base = shipmentScene({ crates: 2 });
+  const [yard, ...others] = base.stations;
+  return {
+    ...base,
+    stations: [
+      {
+        ...yard!,
+        stock: { "Water Ice": 400, "Bauxite Ore": 120, ...yard!.stock },
+        modules: idleModules(["Electrolyser", "Water Purifier", "Canister Works", "Fuel Plant"]),
+      },
+      ...others,
     ],
   };
 }
