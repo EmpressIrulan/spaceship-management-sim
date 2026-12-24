@@ -6,6 +6,8 @@ Working name. There is no title yet.
 
 Workflow: story lane. A change to what the game does is planned as a story and accepted by playing it; everything else is a chore.
 
+Milestones: stories are planned and accepted by milestone, per `docs/milestone-pilot.md`, which wins over `/plan-story` and `/xp-story` where they differ.
+
 ## Working rules
 
 - Never commit to the default branch. Branch as `type/short-slug`.
