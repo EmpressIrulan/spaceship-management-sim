@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advance, cargoCount, deliveryScene, shipPosition, shipSector, stockOf, type World } from "./index";
+import { advance, cargoCount, deliveryScene, DOCKING_SECONDS, STEPS_PER_SECOND, TRANSFER_SECONDS, shipPosition, shipSector, stockOf, type World } from "./index";
 
 const SOURCE = 0;
 const DESTINATION = 1;
@@ -19,6 +19,11 @@ function advanceUntil(world: World, done: (world: World) => boolean, limitSecond
 }
 
 describe("one delivery", () => {
+  it("takes seconds, not an instant, to dock and to move a crate", () => {
+    expect(DOCKING_SECONDS).toBeGreaterThanOrEqual(1);
+    expect(TRANSFER_SECONDS).toBeGreaterThanOrEqual(1);
+  });
+
   it("starts on its own and takes time to dock and load", () => {
     const start = deliveryScene({ crates: 2 });
     expect(activityAt(start)).toBe("docking");
@@ -27,7 +32,7 @@ describe("one delivery", () => {
     expect(stockOf(loading, SOURCE, "Fuel")).toBe(2);
     expect(cargoCount(loading.ships[0]!)).toBe(0);
     const loaded = advanceUntil(loading, (world) => activityAt(world) === "travelling");
-    expect(loaded.time).toBeGreaterThan(loading.time);
+    expect(loaded.time - loading.time).toBe(TRANSFER_SECONDS * STEPS_PER_SECOND);
     expect(stockOf(loaded, SOURCE, "Fuel")).toBe(1);
     expect(cargoCount(loaded.ships[0]!)).toBe(1);
   });
@@ -40,10 +45,14 @@ describe("one delivery", () => {
     expect(cargoCount(crossed.ships[0]!)).toBe(1);
     expect(stockOf(crossed, SOURCE, "Fuel")).toBe(1);
     expect(stockOf(crossed, DESTINATION, "Fuel")).toBe(0);
-    const unloading = advanceUntil(crossed, (world) => activityAt(world) === "unloading");
+    const docking = advanceUntil(crossed, (world) => activityAt(world) === "docking");
+    expect(docking.ships[0]!.activity.stationId).toBe(DESTINATION);
+    expect(stockOf(docking, DESTINATION, "Fuel")).toBe(0);
+    const unloading = advanceUntil(docking, (world) => activityAt(world) === "unloading");
+    expect(unloading.time - docking.time).toBe(DOCKING_SECONDS * STEPS_PER_SECOND);
     expect(stockOf(unloading, DESTINATION, "Fuel")).toBe(0);
     const done = advanceUntil(unloading, (world) => activityAt(world) !== "unloading");
-    expect(done.time).toBeGreaterThan(unloading.time);
+    expect(done.time - unloading.time).toBe(TRANSFER_SECONDS * STEPS_PER_SECOND);
     expect(stockOf(done, DESTINATION, "Fuel")).toBe(1);
     expect(cargoCount(done.ships[0]!)).toBe(0);
   });

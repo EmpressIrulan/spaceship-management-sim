@@ -6,7 +6,7 @@ See also: [controls.md](controls.md) for everything the game accepts, and the [R
 
 ## The economy
 
-The game now opens on the economy map. Its simulation is `sim/src/economy/`, exported from `sim` as `economy`, and its screen is `app/src/spectator/`. The rest of this page describes the earlier game, which shares `prng.ts` and `motion.ts` with it.
+The game now opens on the economy map. Its simulation is `sim/src/economy/`, exported from `sim` as `economy`, and its screen is `app/src/spectator/`. The rest of this page describes the earlier game, which shares `motion.ts` with it.
 
 - `advance(world, seconds)` is the economy's tick. It moves in fixed steps of a twentieth of a second and keeps any leftover time in the world, so frame rate and game speed never change a result.
 - `scenes.ts` builds the starting worlds, `ships.ts` runs each ship's job, and `travel.ts` finds routes through gates.
