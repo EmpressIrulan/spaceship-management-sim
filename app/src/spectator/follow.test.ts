@@ -25,6 +25,22 @@ describe("following a shipment", () => {
     }
   });
 
+  it("keeps one selection and a true readout across both crossings", () => {
+    let world = economy.advance(economy.shipmentScene(), 12);
+    const view = fitView(world, screen);
+    const selection = selectionAt(world, view, shipMarker(world, view, world.ships[0]!))!;
+    expect(selection.kind).toBe("ship");
+    const places: string[] = [];
+    while (world.ships[0]!.activity.kind === "travelling") {
+      const readout = shipPanel(world, selection.id);
+      expect(readout).toContain("Dunmore Works");
+      const place = /Freighter in ([^<]+)/.exec(readout)![1]!;
+      if (place !== places.at(-1)) places.push(place);
+      world = economy.advance(world, 0.25);
+    }
+    expect(places).toEqual(["Tallow Reach", "Meridian", "Cinder Shelf"]);
+  });
+
   it("shows what the freighter is doing and where it stops next", () => {
     const start = economy.shipmentScene();
     expect(shipPanel(start, 0)).toMatch(/Docking.*Larkspur Yard/s);

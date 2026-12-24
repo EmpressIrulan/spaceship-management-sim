@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityProgress, advance, nextStop, shipmentScene, shipSector, type World } from "./index";
+import { activityProgress, advance, nextStop, shipmentScene, shipSector, stockOf, type World } from "./index";
 
 function sectorsVisited(start: World, done: (world: World) => boolean): number[] {
   const visited = [shipSector(start, start.ships[0]!)];
@@ -19,6 +19,12 @@ describe("a shipment across three sectors", () => {
     expect(start.sectors).toHaveLength(3);
     expect(start.gates).toHaveLength(2);
     expect(sectorsVisited(start, (world) => world.ships[0]!.activity.kind === "unloading")).toEqual([0, 1, 2]);
+  });
+
+  it("adds the crate at the far station when unloading ends", () => {
+    const start = shipmentScene({ crates: 1 });
+    sectorsVisited(start, (world) => stockOf(world, 1, "Fuel") === 1);
+    expect(stockOf(advance(start, 1000), 1, "Fuel")).toBe(1);
   });
 
   it("names the next station stop through the whole trip", () => {

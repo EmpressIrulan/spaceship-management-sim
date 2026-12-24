@@ -27,6 +27,8 @@ export function installClockControls(element: HTMLElement): () => Clock {
 
   window.addEventListener("keydown", (event) => {
     if (isTextEntryTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+    // Space on a focused button presses that button, as it does on any page.
+    if (event.key === " " && event.target instanceof HTMLButtonElement) return;
     if (event.key === " ") event.preventDefault();
     set(clockAfterKey(clock, event.key, event.repeat));
   });
