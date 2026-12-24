@@ -91,3 +91,21 @@ export function gatheringScene(): World {
     ships: [...base.ships, gatheringShip(1, "Heron", 0), gatheringShip(2, "Finch", 1), gatheringShip(3, "Tern", 2)],
   };
 }
+
+// The gathering scene with a food station at the far end. No ship brings its
+// inputs yet, so it starts with enough to run for a long watch.
+export function foodScene(): World {
+  const base = gatheringScene();
+  const [yard, works] = base.stations;
+  return {
+    ...base,
+    stations: [
+      yard!,
+      {
+        ...works!,
+        stock: { ...works!.stock, "Ammonia Gas": 1000, "Bauxite Ore": 1000, "Process Water": 1000 },
+        modules: idleModules(["Algae Vats", "Foil Mill", "Food Plant"]),
+      },
+    ],
+  };
+}
