@@ -1,6 +1,14 @@
 # Controls
 
-Everything the game accepts, as it works today. The two screens are the space view around your station and the sector map you open with M.
+## Economy map
+
+- Click a station: open its panel, with its current stock. Click empty space to close it.
+
+There are no ship orders on this map.
+
+## The earlier game
+
+The rest of this page covers the earlier game, which the build no longer opens. The two screens are the space view around your station and the sector map you open with M.
 
 See also: [design.md](design.md) for how the game is put together, and the [README](../README.md) for how to run it.
 

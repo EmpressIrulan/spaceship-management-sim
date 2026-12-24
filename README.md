@@ -8,7 +8,9 @@ The end goal is a type of 4X style game where you can take over the galaxy if yo
 
 This will also need to simulate an active economy, with each ship being owned by AI (not the generative kind) making actions and building their presence or economy just like the player would.
 
-No game yet. Working name, no title picked.
+Working name, no title picked.
+
+The game is being rebuilt as a living economy you watch, one story at a time (Milestone 1). It opens on a sector map where freighters work on their own. Click a station to see what it holds. The earlier game, with its ship builder and bugs, is still in the source as `app/old-game.html` and `app/src/old-game.ts`, but the build no longer opens it. The sections below on stations and ships describe that earlier game.
 
 ## Running it
 
