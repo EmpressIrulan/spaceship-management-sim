@@ -4,7 +4,7 @@ import { drawMap } from "./map-rendering";
 import { shipMarker } from "./markers";
 import { selectionAt } from "./selection";
 import { shipPanel } from "./ship-panel";
-import { fitView } from "./view";
+import { fitView, toScreen } from "./view";
 
 const screen = { width: 1280, height: 720 };
 
@@ -49,6 +49,14 @@ describe("watching a ship gather", () => {
     expect(panel).toContain("Gathering Water Ice");
     expect(panel).toContain("<dt>Hold</dt><dd>0 of 20</dd>");
     expect(panel).toContain("<dt>Next stop</dt><dd>Water Ice source</dd>");
+  });
+
+  it("sits on its source while it gathers", () => {
+    const world = whenHolding(7);
+    const view = fitView(world, screen);
+    const { stop } = iceShip(world).activity;
+    expect(stop.kind).toBe("source");
+    expect(shipMarker(world, view, iceShip(world))).toEqual(toScreen(view, economy.sourceIn(world, stop.id).position));
   });
 
   it("can be selected in flight, at its source and at the station", () => {

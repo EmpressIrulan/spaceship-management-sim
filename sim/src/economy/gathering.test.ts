@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advance, cargoCount, gatheringScene, jobWare, moduleStatus, nextStop, shipPosition, shipSector, sourceIn, stockOf, type Ship, type Ware, type World } from "./index";
+import { advance, cargoCount, GATHER_SECONDS_PER_UNIT, gatheringScene, jobWare, moduleStatus, nextStop, shipPosition, shipSector, sourceIn, STEPS_PER_SECOND, stockOf, type Ship, type Ware, type World } from "./index";
 
 const YARD = 0;
 const RAW: Ware[] = ["Ammonia Gas", "Water Ice", "Bauxite Ore"];
@@ -53,12 +53,15 @@ describe("gathering raw materials", () => {
     expect(shipPosition(world, ship(world))).toEqual(source.position);
     expect(shipSector(world, ship(world))).toBe(source.sectorId);
     expect(nextStop(ship(world))).toEqual(atYard);
+    const arrived = world.time;
     const fills = [cargoCount(ship(world))];
     while (ship(world).activity.kind === "gathering") {
       world = advance(world, 0.05);
       if (cargoCount(ship(world)) !== fills.at(-1)) fills.push(cargoCount(ship(world)));
     }
     expect(fills).toEqual(Array.from({ length: capacity + 1 }, (_, count) => count));
+    expect(world.time - arrived).toBe(capacity * GATHER_SECONDS_PER_UNIT * STEPS_PER_SECOND);
+    expect(GATHER_SECONDS_PER_UNIT).toBeGreaterThanOrEqual(0.5);
 
     expect(ship(world).activity.kind).toBe("travelling");
     expect(ship(world).cargo).toEqual({ ware, quantity: capacity });
