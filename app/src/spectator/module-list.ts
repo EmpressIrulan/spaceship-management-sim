@@ -10,7 +10,8 @@ function statusText(status: economy.ModuleStatus): string {
   if (status.kind === "missing") {
     return `Waiting: needs ${status.inputs.map(({ ware, needed, held }) => `${needed} ${ware}, has ${held}`).join("; ")}`;
   }
-  return `Waiting, ${Math.ceil(status.seconds)} s${status.low ? `: ${status.low} is low` : ""}`;
+  const reason = status.low.length === 0 ? "resetting" : `low ${status.low.join(", ")}`;
+  return `Waiting, ${Math.ceil(status.seconds)} s: ${reason}`;
 }
 
 function moduleRow(station: economy.Station, module: economy.StationModule): string {

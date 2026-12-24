@@ -38,9 +38,9 @@ describe("a station's factories", () => {
 
   it("counts down a wait, and blames low stock only when it is low", () => {
     const ample = row(stocked({ "Water Ice": 100 }), "Electrolyser");
-    expect(ample).toContain("Waiting, 2 s");
+    expect(ample).toContain("Waiting, 2 s: resetting");
     expect(ample).not.toContain("low");
-    expect(row(economy.advance(stocked({ "Water Ice": 5 }), 5), "Electrolyser")).toContain("Waiting, 15 s: Water Ice is low");
+    expect(row(economy.advance(stocked({ "Water Ice": 5 }), 5), "Electrolyser")).toContain("Waiting, 15 s: low Water Ice");
   });
 
   it("names a missing input with what is needed and held", () => {

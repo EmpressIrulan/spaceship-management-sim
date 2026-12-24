@@ -14,8 +14,8 @@ export interface MissingInput { ware: Ware; needed: number; held: number }
 export type ModuleStatus =
   | { kind: "running"; progress: number }
   | { kind: "missing"; inputs: MissingInput[] }
-  // `low` is the ware whose thin stock makes the wait longer. Null when stock is ample.
-  | { kind: "waiting"; seconds: number; low: Ware | null };
+  // `low` holds the wares whose thin stock makes the wait longer. Empty when stock is ample.
+  | { kind: "waiting"; seconds: number; low: Ware[] };
 
 function missingInputs(station: Station, recipe: Recipe): MissingInput[] {
   return wareAmounts(recipe.inputs)
@@ -23,14 +23,11 @@ function missingInputs(station: Station, recipe: Recipe): MissingInput[] {
     .filter(({ needed, held }) => held < needed);
 }
 
-// The input that covers the fewest batches, and how many it covers.
-function scarcestInput(station: Station, recipe: Recipe): { ware: Ware | null; batches: number } {
-  let scarcest: { ware: Ware | null; batches: number } = { ware: null, batches: Infinity };
-  for (const { ware, quantity } of wareAmounts(recipe.inputs)) {
-    const batches = (station.stock[ware] ?? 0) / quantity;
-    if (batches < scarcest.batches) scarcest = { ware, batches };
-  }
-  return scarcest;
+// The inputs that cover the fewest batches, and how many they cover.
+function scarcestInputs(station: Station, recipe: Recipe): { wares: Ware[]; batches: number } {
+  const cover = wareAmounts(recipe.inputs).map(({ ware, quantity }) => ({ ware, batches: (station.stock[ware] ?? 0) / quantity }));
+  const batches = Math.min(...cover.map((input) => input.batches));
+  return { wares: cover.filter((input) => input.batches === batches).map((input) => input.ware), batches };
 }
 
 // Longest with one batch left, shrinking evenly until stock is ample.
@@ -44,11 +41,11 @@ export function moduleStatus(station: Station, module: StationModule): ModuleSta
   if (module.batch) return { kind: "running", progress: Math.min(1, module.batch.steps / toSteps(recipe.seconds)) };
   const inputs = missingInputs(station, recipe);
   if (inputs.length > 0) return { kind: "missing", inputs };
-  const { ware, batches } = scarcestInput(station, recipe);
+  const { wares, batches } = scarcestInputs(station, recipe);
   return {
     kind: "waiting",
     seconds: Math.max(0, gapSteps(batches) - module.rest) / STEPS_PER_SECOND,
-    low: batches < AMPLE_BATCHES ? ware : null,
+    low: batches < AMPLE_BATCHES ? wares : [],
   };
 }
 
@@ -69,7 +66,7 @@ export function stepModule(station: Station, module: StationModule): void {
   module.rest += 1;
   const recipe = RECIPES[module.type];
   if (missingInputs(station, recipe).length > 0) return;
-  if (module.rest < gapSteps(scarcestInput(station, recipe).batches)) return;
+  if (module.rest < gapSteps(scarcestInputs(station, recipe).batches)) return;
   for (const { ware, quantity } of wareAmounts(recipe.inputs)) addStock(station, ware, -quantity);
   module.batch = { steps: 0 };
 }

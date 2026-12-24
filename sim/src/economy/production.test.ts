@@ -104,4 +104,16 @@ describe("making fuel", () => {
     expect(split.ships).toEqual(whole.ships);
     expect(start).toEqual(before);
   });
+
+  it("names every ware that is tied for scarcest", () => {
+    const world = factories({ Hydrogen: 5, "Process Water": 5, "Alloy Canisters": 50 }, ["Fuel Plant"]);
+    expect(status(world, "Fuel Plant")).toMatchObject({ kind: "waiting", low: ["Hydrogen", "Process Water"] });
+  });
+
+  it("gives the last batch of a shared input to one factory only", () => {
+    const world = advance(factories({ "Water Ice": 5 }, ["Electrolyser", "Water Purifier"]), 25);
+    expect(stockOf(world, FUEL_STATION, "Water Ice")).toBe(0);
+    expect(status(world, "Electrolyser").kind).toBe("running");
+    expect(status(world, "Water Purifier")).toEqual({ kind: "missing", inputs: [{ ware: "Water Ice", needed: 5, held: 0 }] });
+  });
 });
