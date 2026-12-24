@@ -1,4 +1,5 @@
 import type { Vec } from "../model";
+import type { FactoryType, WareCounts } from "./recipes";
 import type { Ware } from "./wares";
 
 export interface Sector { id: number; name: string; position: Vec; radius: number }
@@ -7,12 +8,22 @@ export interface Sector { id: number; name: string; position: Vec; radius: numbe
 // the ship's sector.
 export interface Gate { id: number; sectors: [number, number]; position: Vec }
 
+// Modules share their station's stock. `rest` counts the steps since the last
+// batch ended, or since the start.
+export interface StationModule {
+  id: number;
+  type: FactoryType;
+  batch: { steps: number } | null;
+  rest: number;
+}
+
 export interface Station {
   id: number;
   name: string;
   sectorId: number;
   position: Vec;
-  stock: Partial<Record<Ware, number>>;
+  stock: WareCounts;
+  modules: StationModule[];
 }
 
 export interface Cargo { ware: Ware; quantity: number }

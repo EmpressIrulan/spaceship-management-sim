@@ -1,11 +1,16 @@
 import { STEPS_PER_SECOND, STEP_SECONDS } from "./clock";
 import type { World } from "./model";
+import { stepModule } from "./production";
 import { stepShip } from "./ships";
 
 function draftOf(world: World): World {
   return {
     ...world,
-    stations: world.stations.map((station) => ({ ...station, stock: { ...station.stock } })),
+    stations: world.stations.map((station) => ({
+      ...station,
+      stock: { ...station.stock },
+      modules: station.modules.map((module) => ({ ...module, batch: module.batch && { ...module.batch } })),
+    })),
     ships: world.ships.map((ship) => ({ ...ship, activity: { ...ship.activity } })),
   };
 }
@@ -18,6 +23,7 @@ export function advance(world: World, seconds: number): World {
   const draft = draftOf(world);
   for (let step = 0; step < steps; step += 1) {
     draft.time += 1;
+    for (const station of draft.stations) for (const module of station.modules) stepModule(station, module);
     for (const ship of draft.ships) stepShip(draft, ship);
   }
   draft.remainder = Math.max(0, available - steps * STEP_SECONDS);

@@ -1,10 +1,29 @@
 import { toSteps } from "./clock";
-import type { Ship, World } from "./model";
+import type { Activity, Ship, World } from "./model";
 import { addStock, stationIn } from "./stations";
 import { pathTo, shipWaypoint, travelSteps } from "./travel";
 
 export const DOCKING_SECONDS = 3;
 export const TRANSFER_SECONDS = 5;
+
+function activitySteps(activity: Exclude<Activity, { kind: "idle" }>): number {
+  if (activity.kind === "travelling") return travelSteps(activity.path);
+  return toSteps(activity.kind === "docking" ? DOCKING_SECONDS : TRANSFER_SECONDS);
+}
+
+// From 0 to 1. Null when the ship has nothing in progress.
+export function activityProgress(ship: Ship): number | null {
+  if (ship.activity.kind === "idle") return null;
+  return Math.min(1, ship.activity.steps / activitySteps(ship.activity));
+}
+
+// The station the ship flies to next, or the one it is arriving at. Null while it waits.
+export function nextStop(ship: Ship): number | null {
+  if (ship.activity.kind === "idle") return null;
+  if (ship.activity.kind === "loading") return ship.job.to;
+  if (ship.activity.kind === "unloading") return ship.job.from;
+  return ship.activity.stationId;
+}
 
 export function cargoCount(ship: Ship): number {
   return ship.cargo?.quantity ?? 0;
@@ -53,11 +72,11 @@ export function stepShip(world: World, ship: Ship): void {
     return;
   }
   activity.steps += 1;
+  if (activity.steps < activitySteps(activity)) return;
   if (activity.kind === "travelling") {
-    if (activity.steps >= travelSteps(activity.path)) ship.activity = { kind: "docking", stationId: activity.stationId, steps: 0 };
+    ship.activity = { kind: "docking", stationId: activity.stationId, steps: 0 };
     return;
   }
-  if (activity.steps < toSteps(activity.kind === "docking" ? DOCKING_SECONDS : TRANSFER_SECONDS)) return;
   if (activity.kind === "loading") load(world, ship);
   if (activity.kind === "unloading") unload(world, ship);
   nextTask(world, ship);

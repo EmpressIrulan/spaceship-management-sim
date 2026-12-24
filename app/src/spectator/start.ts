@@ -1,7 +1,10 @@
 import { economy } from "sim";
+import { gameSeconds } from "../speed";
+import { installClockControls } from "./clock-controls";
 import { patchHtml } from "./html";
 import { drawMap } from "./map-rendering";
 import { selectionAt, type Selection } from "./selection";
+import { shipPanel } from "./ship-panel";
 import { stationPanel } from "./station-panel";
 import { fitView, type Screen } from "./view";
 
@@ -17,6 +20,7 @@ export function startSpectator(initial: economy.World): void {
   const panel = required<HTMLElement>("#panel");
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("2d context unavailable");
+  const clock = installClockControls(required<HTMLElement>("#clock"));
   let world = initial;
   let selection: Selection | null = null;
   let lastMs = performance.now();
@@ -36,11 +40,11 @@ export function startSpectator(initial: economy.World): void {
   resize();
 
   function frame(nowMs: number): void {
-    world = economy.advance(world, Math.max(0, nowMs - lastMs) / 1000);
+    world = economy.advance(world, gameSeconds(clock(), Math.max(0, nowMs - lastMs) / 1000));
     lastMs = nowMs;
     drawMap(ctx!, world, fitView(world, screen), screen, selection);
     panel.hidden = selection === null;
-    if (selection) patchHtml(panel, stationPanel(world, selection.id));
+    if (selection) patchHtml(panel, selection.kind === "ship" ? shipPanel(world, selection.id) : stationPanel(world, selection.id));
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
