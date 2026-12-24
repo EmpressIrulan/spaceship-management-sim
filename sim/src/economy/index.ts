@@ -5,7 +5,7 @@ export { STEPS_PER_SECOND, STEP_SECONDS } from "./clock";
 export type * from "./model";
 export { moduleStatus, type MissingInput, type ModuleStatus } from "./production";
 export { RECIPES, wareAmounts, type FactoryType, type Recipe, type WareCounts } from "./recipes";
-export { deliveryScene, fuelScene, gatheringScene, shipmentScene } from "./scenes";
+export { deliveryScene, foodScene, fuelScene, gatheringScene, shipmentScene } from "./scenes";
 export { jobWare, nextStop } from "./ships";
 export { stationIn, stockOf } from "./stations";
 export { atSource, atStation, sameStop, sourceIn } from "./stops";
