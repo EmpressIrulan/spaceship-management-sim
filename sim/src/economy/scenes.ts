@@ -109,3 +109,22 @@ export function foodScene(): World {
     ],
   };
 }
+
+// The food scene with parts made beside the food. The gas now feeds two
+// factories, so there is twice as much. Only the other station makes canisters
+// and no ship carries them, so they are stocked too.
+export function partsScene(): World {
+  const base = foodScene();
+  const [yard, works] = base.stations;
+  return {
+    ...base,
+    stations: [
+      yard!,
+      {
+        ...works!,
+        stock: { ...works!.stock, "Ammonia Gas": 2000, "Alloy Canisters": 1000 },
+        modules: idleModules(["Algae Vats", "Foil Mill", "Binder Reactor", "Food Plant", "Parts Plant"]),
+      },
+    ],
+  };
+}

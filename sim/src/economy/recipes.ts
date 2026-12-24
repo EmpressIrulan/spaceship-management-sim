@@ -2,7 +2,8 @@ import { WARES, type Ware } from "./wares";
 
 export type FactoryType =
   | "Electrolyser" | "Water Purifier" | "Canister Works" | "Fuel Plant"
-  | "Algae Vats" | "Foil Mill" | "Food Plant";
+  | "Algae Vats" | "Foil Mill" | "Food Plant"
+  | "Binder Reactor" | "Parts Plant";
 export type WareCounts = Partial<Record<Ware, number>>;
 export interface Recipe { inputs: WareCounts; outputs: WareCounts; seconds: number }
 
@@ -23,6 +24,12 @@ export const RECIPES: Record<FactoryType, Recipe> = {
   "Food Plant": {
     inputs: { "Algae Meal": 5, "Process Water": 5, "Alloy Foil": 5 },
     outputs: { Food: 10 },
+    seconds: PRODUCT_SECONDS,
+  },
+  "Binder Reactor": { inputs: { "Ammonia Gas": 5 }, outputs: { "Polymer Binder": 5 }, seconds: COMPONENT_SECONDS },
+  "Parts Plant": {
+    inputs: { "Polymer Binder": 5, "Alloy Canisters": 5, "Alloy Foil": 5 },
+    outputs: { "Construction Parts": 10 },
     seconds: PRODUCT_SECONDS,
   },
 };
