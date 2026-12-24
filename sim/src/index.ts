@@ -165,3 +165,4 @@ export { fitsDock, holdsBerth } from "./dock-packing";
 export { shipHomeRefusal } from "./orders";
 export { waitingForOre } from "./ore-wait";
 export { availableShipBuild, cancelShipBuild, queueShipBuild, shipBuildQueue, shipBuildShortfall, startShipBuild } from "./ship-build-queue";
+export * as economy from "./economy";
